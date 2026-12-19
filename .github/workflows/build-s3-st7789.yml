@@ -1,0 +1,36 @@
+name: Build XiaoZhi ESP32-S3 ST7789
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v5.5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build firmware
+        run: |
+          source /opt/esp/idf/export.sh
+          idf.py set-target esp32s3
+          idf.py -DCONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI_LCD=y \
+                 -DCONFIG_ESPTOOLPY_FLASHSIZE_16MB=y \
+                 -DCONFIG_SPIRAM_MODE_OCT=y \
+                 build
+
+      - name: Merge binaries into single file
+        run: |
+          source /opt/esp/idf/export.sh
+          cd build
+          esptool.py --chip esp32s3 merge_bin -o ../xiaozhi-s3-st7789-merged.bin @flash_args
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiaozhi-s3-st7789
+          path: xiaozhi-s3-st7789-merged.bin
