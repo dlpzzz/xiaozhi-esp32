@@ -15,6 +15,7 @@ jobs:
           submodules: recursive
 
       - name: Build firmware
+        shell: bash
         run: |
           source /opt/esp/idf/export.sh
           idf.py set-target esp32s3
@@ -24,6 +25,7 @@ jobs:
                  build
 
       - name: Merge binaries into single file
+        shell: bash
         run: |
           source /opt/esp/idf/export.sh
           cd build
@@ -34,3 +36,4 @@ jobs:
         with:
           name: xiaozhi-s3-st7789
           path: xiaozhi-s3-st7789-merged.bin
+
